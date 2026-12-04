@@ -1,7 +1,7 @@
 /* Service worker da Ficha Campo iPhone. Com internet busca a versão nova (até 4 s);
    sem internet usa a cópia guardada, para o app abrir offline. */
 const CACHE = '__CACHE_NAME__';
-const CORE = ['./', './index.html', './pwa-bridge.js', './manifest.webmanifest', './rio_minas_logo_app.png',
+const CORE = ['./', './index.html', './pwa-bridge.js', './html2pdf.bundle.min.js', './manifest.webmanifest', './rio_minas_logo_app.png',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', __LOGOS__];
 
 self.addEventListener('install', e => e.waitUntil(

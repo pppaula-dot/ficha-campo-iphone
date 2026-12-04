@@ -604,26 +604,80 @@
     const d = fr.contentWindow.document; d.open(); d.write(html); d.close();
     setTimeout(() => { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) { alert('Não foi possível abrir a impressão: ' + e.message); } }, 400);
   }
+  /* PDF gerado dentro do app (a tela de impressão do Safari não funciona no app instalado
+     no ícone). O relatório é desenhado em partes, sem cortar fotos entre páginas. */
+  let pdfLib = null;
+  function loadPdfLib() {
+    if (window.html2pdf) return Promise.resolve();
+    if (pdfLib) return pdfLib;
+    pdfLib = new Promise((res, rej) => {
+      const s = document.createElement('script'); s.src = './html2pdf.bundle.min.js';
+      s.onload = () => res(); s.onerror = () => { pdfLib = null; rej(new Error('componente de PDF não carregado (abra o app uma vez com internet)')); };
+      document.head.appendChild(s);
+    });
+    return pdfLib;
+  }
+  function scopeCss(css, root) {
+    return css.replace(/(^|})\s*([^{}@]+)\{/g, (m, end, sel) => end + sel.split(',').map(s => {
+      s = s.trim(); if (!s) return s;
+      if (/^(html|body)$/i.test(s)) return root;
+      return root + ' ' + s.replace(/^(html|body)\s+/i, '');
+    }).join(',') + '{');
+  }
+  async function htmlToPdf(html) {
+    await loadPdfLib();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const css = Array.from(doc.querySelectorAll('style')).map(s => s.textContent).join('\n');
+    doc.querySelectorAll('style,script').forEach(n => n.remove());
+    const scoped = scopeCss(css, '.fcPdfRoot') + '.fcPdfRoot{font-family:Arial,Helvetica,sans-serif;line-height:1.4;color:#111;background:#fff;width:718px;box-sizing:border-box}.fcPdfRoot img{page-break-inside:avoid}.fcPdfRoot figure,.fcPdfRoot tr,.fcPdfRoot .item,.fcPdfRoot .subitem{page-break-inside:avoid}';
+    const host = document.createElement('div');
+    host.style.cssText = 'position:fixed;left:-20000px;top:0;width:718px;background:#fff';
+    host.innerHTML = `<style>${scoped}</style><div class="fcPdfRoot"></div>`;
+    const root = host.querySelector('.fcPdfRoot');
+    Array.from(doc.body.childNodes).forEach(n => root.appendChild(document.importNode(n, true)));
+    document.body.appendChild(host);
+    try {
+      await Promise.all(Array.from(root.querySelectorAll('img')).map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
+      // partes de até ~5 páginas, para caber na memória do iPhone
+      const LIMIT = 5200, chunks = []; let cur = [], h = 0;
+      for (const el of Array.from(root.children)) {
+        const eh = el.getBoundingClientRect().height + 16;
+        if (cur.length && h + eh > LIMIT && /^H[12]$/.test(el.tagName)) { chunks.push(cur); cur = []; h = 0; }
+        else if (cur.length && h + eh > LIMIT * 1.6) { chunks.push(cur); cur = []; h = 0; }
+        cur.push(el); h += eh;
+      }
+      if (cur.length) chunks.push(cur);
+      const mk = els => { const d = document.createElement('div'); d.className = 'fcPdfRoot'; els.forEach(e => d.appendChild(e.cloneNode(true))); const w = document.createElement('div'); w.innerHTML = `<style>${scoped}</style>`; w.appendChild(d); return w; };
+      const opt = { margin: [10, 10, 12, 10], image: { type: 'jpeg', quality: 0.85 },
+        html2canvas: { scale: 1.6, backgroundColor: '#ffffff', useCORS: true, logging: false },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }, pagebreak: { mode: ['css', 'avoid-all'] } };
+      let worker = window.html2pdf().set(opt).from(mk(chunks[0])).toPdf();
+      for (let i = 1; i < chunks.length; i++) {
+        const part = mk(chunks[i]);
+        worker = worker.get('pdf').then(pdf => { pdf.addPage(); busy(true, `Gerando PDF… parte ${i + 1} de ${chunks.length}`); }).from(part).toContainer().toCanvas().toPdf();
+      }
+      worker = worker.get('pdf').then(pdf => {
+        const n = pdf.internal.getNumberOfPages();
+        for (let p = 1; p <= n; p++) { pdf.setPage(p); pdf.setFontSize(8); pdf.setTextColor(120); pdf.text(`Página ${p} de ${n}`, 200, 291, { align: 'right' }); }
+      });
+      return await worker.outputPdf('blob');
+    } finally { host.remove(); }
+  }
+
   async function shareReport(filename, html) {
     try {
       const base = safe(filename).replace(/\.html?$/i, '');
       if (reportFormat() === 'pdf') {
-        let o = document.getElementById('fcShareV31'); if (o) o.remove();
-        o = document.createElement('div'); o.id = 'fcShareV31';
-        o.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom))';
-        o.innerHTML = `<div style="background:#fff;border-radius:18px;max-width:520px;width:100%;padding:18px;font:15px -apple-system,Helvetica,Arial,sans-serif">
-          <div style="font-weight:700;font-size:17px;margin-bottom:6px">Relatório em PDF</div>
-          <div style="color:#555;margin-bottom:14px">Na tela de impressão, toque em <b>Compartilhar</b> (ícone ⬆︎ no alto) para salvar o PDF em Arquivos ou enviar.</div>
-          <button data-a="pdf" style="width:100%;padding:14px;border:0;border-radius:12px;background:#1769aa;color:#fff;font-weight:700;font-size:16px;margin-bottom:8px">Gerar PDF</button>
-          <button data-a="html" style="width:100%;padding:13px;border:1px solid #c9ccd1;border-radius:12px;background:#fff;font-size:16px;margin-bottom:8px">Enviar como HTML</button>
-          <button data-a="close" style="width:100%;padding:13px;border:0;border-radius:12px;background:#eef0f3;font-size:16px">Fechar</button></div>`;
-        o.addEventListener('click', ev => {
-          const a = ev.target.getAttribute && ev.target.getAttribute('data-a');
-          if (ev.target === o || a === 'close') return o.remove();
-          if (a === 'pdf') { o.remove(); printHtml(html); }
-          if (a === 'html') { o.remove(); offerFile(new Blob([html], { type: 'text/html;charset=utf-8' }), base + '.html', 'text/html', 'Relatório', true); }
-        });
-        document.body.appendChild(o);
+        busy(true, 'Gerando PDF…');
+        try {
+          const pdf = await htmlToPdf(html);
+          busy(false);
+          offerFile(pdf, base + '.pdf', 'application/pdf', 'Relatório em PDF', true);
+        } catch (e) {
+          busy(false);
+          alert('Não foi possível gerar o PDF: ' + (e?.message || e) + '\nO relatório será oferecido em HTML.');
+          offerFile(new Blob([html], { type: 'text/html;charset=utf-8' }), base + '.html', 'text/html', 'Relatório', true);
+        }
       } else {
         offerFile(new Blob([html], { type: 'text/html;charset=utf-8' }), base + '.html', 'text/html', 'Relatório', true);
       }

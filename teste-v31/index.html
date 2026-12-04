@@ -104,7 +104,7 @@ body{background:linear-gradient(180deg,#f8f6f8 0%,#f4f6f7 100%);color:var(--text
 </style>
 </head>
 <body>
-<div id="top" class="top"><div><h1>Ficha Campo - Lavra</h1><div class="version">iPhone TESTE V31</div></div></div>
+<div id="top" class="top"><div><h1>Ficha Campo - Lavra</h1><div class="version">iPhone TESTE V31.1</div></div></div>
 <div id="app" class="wrap"></div>
 <div id="footer" class="footer hidden"></div>
 <script type="text/x-fc-defer">
@@ -204,7 +204,7 @@ function newForm(templateKey){const t=FORM_TEMPLATES[templateKey]||FORM_TEMPLATE
 function touch(f){f.updatedAt=new Date().toISOString();saveDb()}
 function go(screen,data={}){route={screen,...data};render();window.scrollTo(0,0)}
 function current(){return db.forms[route.formId]}
-function setTop(title,back){document.getElementById('top').innerHTML=(back?`<button class="back" onclick="${back}">‹</button>`:'')+`<div><h1>${esc(title)}</h1><div class="version">iPhone TESTE V31</div></div>`}
+function setTop(title,back){document.getElementById('top').innerHTML=(back?`<button class="back" onclick="${back}">‹</button>`:'')+`<div><h1>${esc(title)}</h1><div class="version">iPhone TESTE V31.1</div></div>`}
 function footer(html=''){const x=document.getElementById('footer');x.innerHTML=html;x.classList.toggle('hidden',!html)}
 function render(){if(route.screen==='home')renderHome();else if(route.screen==='newselect')renderNewSelect();else if(route.screen==='header')renderHeader();else if(route.screen==='grid')renderGrid();else if(route.screen==='section')renderSection(route.section)}
 function renderHome(){setTop('Ficha Campo - Lavra','');footer('');const forms=Object.values(db.forms).sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||''));let h=`<div class="card homeEmpty"><div class="big">FICHA DE ORIENTAÇÃO TÉCNICA DE LAVRA 2026</div><div class="muted">Um único aplicativo para as fichas de diferentes empreendimentos.</div><div style="margin-top:14px"><button class="btn primary" onclick="go('newselect')">Nova ficha</button></div></div>`;if(forms.length){h+=`<div class="card"><h3>Fichas salvas</h3>`;for(const f of forms){const done=Object.values(f.sections).filter(s=>s.completed).length;h+=`<div class="savedItem"><div><b>${esc(f.company||'Sem empresa')}</b></div><div class="muted">${esc(f.date||'')} • ANM ${esc(f.anm||'—')} • ${done}/12 itens concluídos</div><div class="sectionTools"><button class="btn small" onclick="go('grid',{formId:'${f.id}'})">Abrir</button><button class="btn small" onclick="go('header',{formId:'${f.id}'})">Cabeçalho</button><button class="btn small danger" onclick="deleteForm('${f.id}')">Remover</button></div></div>`}h+=`</div>`}h+=`<div class="privacy" style="text-align:center;margin:18px 0">© 2026 Paula P Miranda — @paulapmiranda</div>`;document.getElementById('app').innerHTML=h}

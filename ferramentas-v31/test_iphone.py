@@ -132,9 +132,26 @@ with sync_playwright() as p:
     else:
         check(False, 'botão Exportar mapa (KMZ) presente')
 
-    # relatório HTML / PDF
+    # relatório em PDF gerado no app
+    pg.evaluate("document.getElementById('fcShareV31')&&document.getElementById('fcShareV31').remove()")
+    pg.evaluate("Android.setReportFormat('pdf')")
+    check(pg.evaluate("Android.getReportFormat()") == 'pdf', 'formato PDF guardado')
+    pg.evaluate(f"go('grid',{{formId:'{form_id}'}})"); pg.wait_for_timeout(500)
+    pg.locator('button:has-text("Interno — todas as fotos")').first.click()
+    pg.wait_for_selector('#fcShareV31', timeout=90000)
+    with pg.expect_download() as dl:
+        pg.locator('#fcShareV31 button[data-a="share"]').click()
+    pdfp = f'{OUT}/relatorio.pdf'; dl.value.save_as(pdfp)
+    head = open(pdfp, 'rb').read(5)
+    check(head == b'%PDF-', 'relatório PDF gerado')
+    try:
+        out = subprocess.run(['pdfinfo', pdfp], capture_output=True, text=True).stdout
+        print('   ' + ' | '.join(l for l in out.splitlines() if l.startswith(('Pages', 'Page size', 'File size'))))
+        subprocess.run(['pdftoppm', '-r', '50', '-png', pdfp, f'{OUT}/pdfpag'])
+    except Exception as e:
+        print('   (sem pdfinfo)', e)
+    pg.evaluate("document.getElementById('fcShareV31')&&document.getElementById('fcShareV31').remove()")
     pg.evaluate("Android.setReportFormat('html')")
-    check(pg.evaluate("Android.getReportFormat()") == 'html', 'formato do relatório guardado')
 
     errs = [e for e in errors if 'raw.githubusercontent' not in e and 'ERR_FAILED' not in e]
     check(not errs, 'sem erros de JavaScript: ' + ' | '.join(errs[:5]))

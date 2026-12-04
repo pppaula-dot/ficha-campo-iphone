@@ -73,6 +73,8 @@ if os.path.exists(out):
 os.makedirs(os.path.join(out, 'icons'))
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(html)
 shutil.copy(os.path.join(here, 'out', 'pwa-bridge.js'), out)
+shutil.copy(os.path.join(here, 'out', 'html2pdf.bundle.min.js'), out)
+shutil.copy(os.path.join(here, 'out', 'html2pdf.bundle.min.js.LICENSE.txt'), out)
 shutil.copy(os.path.join(assets, 'rio_minas_logo_app.png'), out)
 shutil.copytree(os.path.join(assets, 'logos'), os.path.join(out, 'logos'))
 for ic in ('icon-180.png', 'icon-192.png', 'icon-512.png'):
