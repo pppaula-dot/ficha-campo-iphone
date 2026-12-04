@@ -1,0 +1,9 @@
+Versão iPhone equivalente à V31 Android (montada pelo Claude em 04/12/2026).
+
+- teste-v31/ : versão de TESTE, com armazenamento próprio. Não toca nos dados da versão oficial.
+- build_iphone.py : gera a versão iPhone a partir do index.html da V31 Android
+  (modo "teste" = dados separados; modo "oficial" = usa os dados atuais do engenheiro).
+- pwa-bridge.fonte.js / sw.modelo.js : ponte iPhone e service worker usados pelo build.
+- test_iphone.py : teste automático (importar, foto com carimbo, anexo, salvar/reabrir, pacote, KMZ).
+
+A versão oficial (pasta raiz) NÃO foi alterada.
