@@ -29,12 +29,21 @@ with sync_playwright() as p:
     pg.on('dialog', on_dialog)
     # rede externa (avisos / nominatim) bloqueada: simula campo sem internet para esses serviços
     pg.route('https://nominatim.openstreetmap.org/**', lambda r: r.fulfill(status=200, body=json.dumps({'address': {'town': 'Cachoeiro de Itapemirim', 'state': 'Espírito Santo'}}), headers={'content-type': 'application/json'}))
-    pg.route('https://raw.githubusercontent.com/**', lambda r: r.abort())
+    FICHAS = '/home/claude/fc/fichas/'
+    def raw(route):
+        u = route.request.url
+        if '/fichas/' in u:
+            rel = __import__('urllib.parse').parse.unquote(u.split('/fichas/', 1)[1].split('?')[0])
+            fp = os.path.join(FICHAS, rel)
+            if os.path.isfile(fp):
+                return route.fulfill(status=200, body=open(fp, 'rb').read(), headers={'access-control-allow-origin': '*'})
+        route.abort()
+    pg.route('https://raw.githubusercontent.com/**', raw)
 
     pg.goto(URL); pg.wait_for_timeout(3000)
     check(pg.evaluate('typeof Android.takePhoto') == 'function', 'ponte carregada')
     check(pg.locator('text=Importar ficha').count() > 0, 'tela inicial aparece')
-    check('iPhone TESTE V31' in pg.content(), 'rótulo TESTE V31 visível')
+    check('iPhone TESTE V3' in pg.content(), 'rótulo TESTE visível')
     pg.screenshot(path=f'{OUT}/01_inicio.png')
 
     # importação
@@ -44,6 +53,16 @@ with sync_playwright() as p:
     check(any('importada' in d for d in dialogs), 'ficha importada: ' + ' | '.join(dialogs[-1:]))
     check(pg.evaluate("route.screen") == 'header', 'abre o cabeçalho da ficha importada')
     form_id = pg.evaluate('route.formId')
+
+    # lista "Fichas disponíveis" dentro do app (V32)
+    pg.evaluate("go('home')"); pg.wait_for_timeout(300)
+    nforms = pg.evaluate("Object.keys(db.forms).length")
+    pg.locator('button:has-text("Fichas disponíveis")').first.click(); pg.wait_for_timeout(1500)
+    check(pg.locator('.v32It').count() > 0, f'lista de fichas aparece ({pg.locator(".v32It").count()} fichas)')
+    pg.screenshot(path=f'{OUT}/01b_lista_fichas.png')
+    pg.locator('.v32It').first.click(); pg.wait_for_timeout(2500)
+    check(pg.evaluate("Object.keys(db.forms).length") == nforms + 1, 'ficha importada pela lista')
+    pg.evaluate("go('home')"); pg.wait_for_timeout(300)
 
     # ficha inválida dá mensagem detalhada
     bad = os.path.join(OUT, 'ruim.ficha'); open(bad, 'w').write(json.dumps({'file_type': 'outra', 'sections': {}}))

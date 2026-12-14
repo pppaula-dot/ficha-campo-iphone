@@ -34,7 +34,9 @@ def must(old, new, count=None):
 must("const STORAGE='ficha_campo_lavra_v01'", f"const STORAGE={json.dumps(cfg['stateKey'])}", 1)
 
 # 2) rótulo de versão
-must('v31 — acompanhamento', label)
+html, nlab = re.subn(r'v3\d — acompanhamento', label, html)
+if not nlab:
+    sys.exit('rótulo de versão não encontrado')
 
 # 3) textos que só valem no Android
 must("'<div class=\"tiny\">O pacote (zip, dados, relatório e LEIA-ME) fica em Documentos › Ficha_Campo_Orientacao_Lavra › '+esc(fCompany(f))+' › Vistorias.</div>'",

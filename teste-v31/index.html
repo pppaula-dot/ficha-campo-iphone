@@ -102,9 +102,30 @@ body{background:linear-gradient(180deg,#f8f6f8 0%,#f4f6f7 100%);color:var(--text
 #v30AvModal .v30Tx{color:#4a5563;font-size:14px;line-height:1.4}
 #v30AvModal button.v30Fecha{margin-top:12px;width:100%;padding:12px;border:0;border-radius:14px;background:#2f6fe4;color:#fff;font:700 16px/1 -apple-system,Roboto,Arial,sans-serif}
 </style>
+<style id="V32_CATALOGO">
+#v32Modal{position:fixed;inset:0;z-index:19500;background:rgba(20,28,45,.55);display:flex;align-items:flex-end;justify-content:center}
+#v32Modal .v32Box{background:#fff;width:100%;max-width:560px;height:88vh;display:flex;flex-direction:column;border-radius:22px 22px 0 0;padding:16px 16px 14px;color:#24313c}
+#v32Modal h3{margin:0 0 2px;font-size:19px;color:#24313c}
+#v32Modal .v32Sub{color:#7a8594;font-size:12px;margin-bottom:10px}
+#v32Modal input.v32Busca{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid #d7deee;border-radius:14px;font-size:16px;background:#f8faff;color:#24313c}
+#v32Modal .v32Aviso{background:#fff6dd;border:1px solid #f0d78a;color:#6b4e00;border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.35;margin-bottom:10px}
+#v32Modal .v32Chips{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+#v32Modal .v32Chip{border:1px solid #d7deee;background:#f3f6fc;color:#4a5a7c;border-radius:999px;padding:8px 14px;font:600 14px/1 -apple-system,Roboto,Arial,sans-serif}
+#v32Modal .v32Chip.on{background:#2f6fe4;border-color:#2f6fe4;color:#fff}
+#v32Modal .v32Lista{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+#v32Modal .v32Grp{margin:12px 0 6px;font-size:12px;font-weight:800;letter-spacing:.06em;color:#7a8594;text-transform:uppercase}
+#v32Modal button.v32It{display:block;width:100%;text-align:left;border:1px solid #e3e8f3;background:#fff;border-radius:14px;padding:11px 13px;margin:0 0 8px;color:#24313c}
+#v32Modal button.v32It:active{background:#eef3ff}
+#v32Modal .v32Nm{font-weight:700;font-size:15px;line-height:1.25}
+#v32Modal .v32Pr{color:#4a5563;font-size:13px;margin-top:2px}
+#v32Modal .v32Dt{color:#7a8594;font-size:12px;margin-top:1px}
+#v32Modal .v32Msg{color:#4a5563;font-size:14px;padding:18px 4px;line-height:1.4}
+#v32Modal button.v32Fecha{margin-top:10px;width:100%;padding:12px;border:0;border-radius:14px;background:#2f6fe4;color:#fff;font:700 16px/1 -apple-system,Roboto,Arial,sans-serif}
+#v32Nota{margin:10px 6px 0;font-size:12.5px;line-height:1.35;color:#8a6200;text-align:center}
+</style>
 </head>
 <body>
-<div id="top" class="top"><div><h1>Ficha Campo - Lavra</h1><div class="version">iPhone TESTE V31.1</div></div></div>
+<div id="top" class="top"><div><h1>Ficha Campo - Lavra</h1><div class="version">iPhone TESTE V32</div></div></div>
 <div id="app" class="wrap"></div>
 <div id="footer" class="footer hidden"></div>
 <script type="text/x-fc-defer">
@@ -204,7 +225,7 @@ function newForm(templateKey){const t=FORM_TEMPLATES[templateKey]||FORM_TEMPLATE
 function touch(f){f.updatedAt=new Date().toISOString();saveDb()}
 function go(screen,data={}){route={screen,...data};render();window.scrollTo(0,0)}
 function current(){return db.forms[route.formId]}
-function setTop(title,back){document.getElementById('top').innerHTML=(back?`<button class="back" onclick="${back}">‹</button>`:'')+`<div><h1>${esc(title)}</h1><div class="version">iPhone TESTE V31.1</div></div>`}
+function setTop(title,back){document.getElementById('top').innerHTML=(back?`<button class="back" onclick="${back}">‹</button>`:'')+`<div><h1>${esc(title)}</h1><div class="version">iPhone TESTE V32</div></div>`}
 function footer(html=''){const x=document.getElementById('footer');x.innerHTML=html;x.classList.toggle('hidden',!html)}
 function render(){if(route.screen==='home')renderHome();else if(route.screen==='newselect')renderNewSelect();else if(route.screen==='header')renderHeader();else if(route.screen==='grid')renderGrid();else if(route.screen==='section')renderSection(route.section)}
 function renderHome(){setTop('Ficha Campo - Lavra','');footer('');const forms=Object.values(db.forms).sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||''));let h=`<div class="card homeEmpty"><div class="big">FICHA DE ORIENTAÇÃO TÉCNICA DE LAVRA 2026</div><div class="muted">Um único aplicativo para as fichas de diferentes empreendimentos.</div><div style="margin-top:14px"><button class="btn primary" onclick="go('newselect')">Nova ficha</button></div></div>`;if(forms.length){h+=`<div class="card"><h3>Fichas salvas</h3>`;for(const f of forms){const done=Object.values(f.sections).filter(s=>s.completed).length;h+=`<div class="savedItem"><div><b>${esc(f.company||'Sem empresa')}</b></div><div class="muted">${esc(f.date||'')} • ANM ${esc(f.anm||'—')} • ${done}/12 itens concluídos</div><div class="sectionTools"><button class="btn small" onclick="go('grid',{formId:'${f.id}'})">Abrir</button><button class="btn small" onclick="go('header',{formId:'${f.id}'})">Cabeçalho</button><button class="btn small danger" onclick="deleteForm('${f.id}')">Remover</button></div></div>`}h+=`</div>`}h+=`<div class="privacy" style="text-align:center;margin:18px 0">© 2026 Paula P Miranda — @paulapmiranda</div>`;document.getElementById('app').innerHTML=h}
@@ -324,7 +345,7 @@ function networkGuard(label,size,breakdown,action){let t='unknown';try{t=native(
 function selectedPhotoCount(f){let n=0;for(const s of Object.values(f.sections||{})){for(const ph of (s?.photos||[]))if(ph.clientReport)n++;for(const e of Object.values(s?.itemExtras||{}))for(const ph of (e?.photos||[]))if(ph.clientReport)n++;for(const v of Object.values(s?.values||{}))if(Array.isArray(v))for(const row of v||[])for(const ph of (row?._photos||[]))if(ph.clientReport)n++}for(const r of (f.traffic||[]))for(const ph of (r.photos||[]))if(ph.clientReport)n++;return n}
 function shareReport(mode='all'){const f=current();if(!f)return;if(!native())return alert('Exportação disponível no aplicativo.');if(mode==='selected'&&selectedPhotoCount(f)===0&&!confirm('Nenhuma foto foi selecionada para o relatório do cliente. O relatório será gerado sem fotos. Continuar?'))return;const suffix=mode==='all'?'INTERNO':mode==='none'?'CLIENTE_SEM_FOTOS':'CLIENTE_FOTOS_SELECIONADAS',name=`Ficha_Orientacao_Lavra_${safeName(f.anm)}_${f.date||TODAY()}_${suffix}.html`,rh=reportHtml(f,mode),label=mode==='all'?'Relatório interno — todas as fotos':mode==='none'?'Relatório do cliente — sem fotos':'Relatório do cliente — fotos selecionadas';networkGuard(label,textBytes(rh),'',()=>Android.shareReport(name,rh))}
 function shareArchive(){const f=current();if(!f)return;if(!native())return alert('Exportação disponível no aplicativo.');const m=mediaSize(f);networkGuard('Fotos e áudios',m,'',()=>Android.shareArchive(f.anm||'sem-ANM',f.id,f.date||TODAY()))}
-function shareComplete(){const f=current();if(!f)return;if(!native())return alert('Exportação disponível no aplicativo.');const dataJson=JSON.stringify({schemaVersion:1,appVersion:'31',form:f,exportedAt:new Date().toISOString()},null,2),rhInternal=reportHtml(f,'all'),rhClientNone=reportHtml(f,'none'),rhClientSelected=reportHtml(f,'selected'),m=mediaSize(f),r1=textBytes(rhInternal),r2=textBytes(rhClientNone),r3=textBytes(rhClientSelected),d=textBytes(dataJson),total=m+r1+r2+r3+d;networkGuard('Ficha completa',total,`Relatórios: ${formatBytes(r1+r2+r3)} | Dados: ${formatBytes(d)} | Fotos/áudios: ${formatBytes(m)}`,()=>Android.shareCompleteVisit(f.anm||'sem-ANM',f.id,f.date||TODAY(),dataJson,rhInternal,rhClientNone,rhClientSelected))}
+function shareComplete(){const f=current();if(!f)return;if(!native())return alert('Exportação disponível no aplicativo.');const dataJson=JSON.stringify({schemaVersion:1,appVersion:'32',form:f,exportedAt:new Date().toISOString()},null,2),rhInternal=reportHtml(f,'all'),rhClientNone=reportHtml(f,'none'),rhClientSelected=reportHtml(f,'selected'),m=mediaSize(f),r1=textBytes(rhInternal),r2=textBytes(rhClientNone),r3=textBytes(rhClientSelected),d=textBytes(dataJson),total=m+r1+r2+r3+d;networkGuard('Ficha completa',total,`Relatórios: ${formatBytes(r1+r2+r3)} | Dados: ${formatBytes(d)} | Fotos/áudios: ${formatBytes(m)}`,()=>Android.shareCompleteVisit(f.anm||'sem-ANM',f.id,f.date||TODAY(),dataJson,rhInternal,rhClientNone,rhClientSelected))}
 function safeName(s){return String(s||'sem-id').replace(/[^A-Za-z0-9._-]/g,'-')}
 function mark(v){return v?'☒':'☐'}
 function photosForMode(photos,mode){const arr=photos||[];if(mode==='none')return[];if(mode==='selected')return arr.filter(ph=>!!ph.clientReport);return arr}
@@ -506,7 +527,7 @@ function dynReportHtml(f,mode='all'){let h=`<!doctype html><meta charset="utf-8"
 reportHtml=function(f,mode='all'){return isDynamic(f)?dynReportHtml(f,mode):legacyReportHtml(f,mode)};
 shareReport=function(mode='all'){const f=current();if(!isDynamic(f))return legacyShareReport(mode);if(!native())return alert('Exportação disponível no aplicativo.');if(mode==='selected'&&selectedPhotoCount(f)===0&&!confirm('Nenhuma foto foi selecionada para o relatório do cliente. O relatório será gerado sem fotos. Continuar?'))return;const suffix=mode==='all'?'INTERNO':mode==='none'?'CLIENTE_SEM_FOTOS':'CLIENTE_FOTOS_SELECIONADAS',name=`Ficha_Orientacao_Lavra_${safeName(dynProcess(f))}_${dynDate(f)}_${suffix}.html`,rh=reportHtml(f,mode),label=mode==='all'?'Relatório interno — todas as fotos':mode==='none'?'Relatório do cliente — sem fotos':'Relatório do cliente — fotos selecionadas';networkGuard(label,textBytes(rh),'',()=>Android.shareReport(name,rh))};
 shareArchive=function(){const f=current();if(!isDynamic(f))return legacyShareArchive();if(!native())return alert('Exportação disponível no aplicativo.');const m=mediaSize(f);networkGuard('Fotos e áudios',m,'',()=>Android.shareArchive(dynProcess(f),f.id,dynDate(f)))};
-shareComplete=function(){const f=current();if(!isDynamic(f))return legacyShareComplete();if(!native())return alert('Exportação disponível no aplicativo.');const dataJson=JSON.stringify({schemaVersion:1,appVersion:'31',form:f,exportedAt:new Date().toISOString()},null,2),rhInternal=reportHtml(f,'all'),rhClientNone=reportHtml(f,'none'),rhClientSelected=reportHtml(f,'selected'),m=mediaSize(f),r1=textBytes(rhInternal),r2=textBytes(rhClientNone),r3=textBytes(rhClientSelected),d=textBytes(dataJson),total=m+r1+r2+r3+d;networkGuard('Ficha completa',total,`Relatórios: ${formatBytes(r1+r2+r3)} | Dados: ${formatBytes(d)} | Fotos/áudios: ${formatBytes(m)}`,()=>Android.shareCompleteVisit(dynProcess(f),f.id,dynDate(f),dataJson,rhInternal,rhClientNone,rhClientSelected))};
+shareComplete=function(){const f=current();if(!isDynamic(f))return legacyShareComplete();if(!native())return alert('Exportação disponível no aplicativo.');const dataJson=JSON.stringify({schemaVersion:1,appVersion:'32',form:f,exportedAt:new Date().toISOString()},null,2),rhInternal=reportHtml(f,'all'),rhClientNone=reportHtml(f,'none'),rhClientSelected=reportHtml(f,'selected'),m=mediaSize(f),r1=textBytes(rhInternal),r2=textBytes(rhClientNone),r3=textBytes(rhClientSelected),d=textBytes(dataJson),total=m+r1+r2+r3+d;networkGuard('Ficha completa',total,`Relatórios: ${formatBytes(r1+r2+r3)} | Dados: ${formatBytes(d)} | Fotos/áudios: ${formatBytes(m)}`,()=>Android.shareCompleteVisit(dynProcess(f),f.id,dynDate(f),dataJson,rhInternal,rhClientNone,rhClientSelected))};
 // ===== FIM IMPORTADOR DINÂMICO =====
 
 render();
@@ -1169,7 +1190,7 @@ body .btn.v24-gps{min-height:38px;font-size:14px!important;font-weight:600;paddi
 </script>
 <script type="text/x-fc-defer" id="V30_AVISOS_JS">
 (function(){
- var BUNDLED={"versao": 3, "atualizado": "2026-11-30", "titulo": "Avisos e boas práticas", "itens": [{"icone": "⚠️", "titulo": "Data da vistoria", "texto": "Defina a data da vistoria logo depois de importar a ficha. A pasta da vistoria é criada com essa data no nome, e isso facilita achar cada vistoria depois."}, {"icone": "⚠️", "titulo": "Não renomeie arquivos em uso", "texto": "Não renomeie as pastas e arquivos da vistoria enquanto estiverem sincronizados. Primeiro baixe para o computador, depois renomeie."}, {"icone": "💡", "titulo": "Salvamento automático", "texto": "O app salva sozinho ao minimizar ou sair, e recupera fotos e dados se fechar de repente. A situação aparece como \"Em andamento (salvo automaticamente)\" até você finalizar."}, {"icone": "💡", "titulo": "Pacote da vistoria", "texto": "No iPhone, o botão Compartilhar vistoria monta o pacote e envia o pacote por WhatsApp, e-mail ou Drive."}, {"icone": "✅", "titulo": "Carimbo nas fotos", "texto": "Na tela de fichas, em Carimbo nas fotos, você liga ou desliga o carimbo e escolhe o que aparece: data e hora, UTM, latitude e longitude, local."}, {"icone": "✅", "titulo": "Mapa da vistoria", "texto": "Dá para exportar as coordenadas e as fotos da vistoria em um arquivo de mapa (KMZ), que abre no Google Earth e no Google Maps. O botão Compartilhar vistoria agora leva o mapa junto no pacote."}, {"icone": "✅", "titulo": "Logos das empresas", "texto": "A lista de fichas mostra a logo de cada empresa. Se a sua empresa estiver sem logo, avise para ela ser incluída."}, {"icone": "💡", "titulo": "Relatório em PDF (em teste)", "texto": "Em Relatórios, o botão Formato do relatório permite escolher PDF em vez de HTML. O visual do PDF ainda está em melhoria; o HTML continua sendo o formato principal."}, {"icone": "✅", "titulo": "Anexar documentos", "texto": "Ao lado de cada botão de foto agora há o botão Anexar documento, para juntar imagem, PDF, planilha e outros arquivos ao item. Imagens saem no relatório como fotos; os outros arquivos aparecem na lista de documentos anexados."}, {"icone": "✅", "titulo": "Assinatura com o dedo", "texto": "Em Assinaturas dá para assinar com o dedo na tela. A assinatura aparece no relatório."}]}, URL_REMOTO='https://raw.githubusercontent.com/pppaula-dot/ficha-campo-android-updates/main/avisos.json', K_VISTO='v30_avisos_visto', K_CACHE='v30_avisos_cache', ultima=0;
+ var BUNDLED={"versao": 5, "atualizado": "2026-12-05", "titulo": "Avisos e boas práticas", "itens": [{"icone": "⚠️", "titulo": "Fichas pela lista do app", "texto": "Agora as fichas ficam dentro do app: toque em Fichas disponíveis, escolha a ficha e ela é importada. Entrou também a nova ficha ambiental da Pemagran (IEMA 0086/2025). ATENÇÃO: para baixar a ficha é preciso internet. Importe a ficha ANTES de ir para a pedreira, com Wi-Fi ou sinal. Depois de importada, o preenchimento funciona sem internet."}, {"icone": "⚠️", "titulo": "Data da vistoria", "texto": "Defina a data da vistoria logo depois de importar a ficha. A pasta da vistoria é criada com essa data no nome, e isso facilita achar cada vistoria depois."}, {"icone": "⚠️", "titulo": "Não renomeie arquivos em uso", "texto": "Não renomeie as pastas e arquivos da vistoria enquanto estiverem sincronizados. Primeiro baixe para o computador, depois renomeie."}, {"icone": "💡", "titulo": "Salvamento automático", "texto": "O app salva sozinho ao minimizar ou sair, e recupera fotos e dados se fechar de repente. A situação aparece como \"Em andamento (salvo automaticamente)\" até você finalizar."}, {"icone": "💡", "titulo": "Pacote da vistoria", "texto": "No iPhone, o botão Compartilhar vistoria monta o pacote e envia o pacote por WhatsApp, e-mail ou Drive."}, {"icone": "✅", "titulo": "Carimbo nas fotos", "texto": "Na tela de fichas, em Carimbo nas fotos, você liga ou desliga o carimbo e escolhe o que aparece: data e hora, UTM, latitude e longitude, local."}, {"icone": "✅", "titulo": "Mapa da vistoria", "texto": "Dá para exportar as coordenadas e as fotos da vistoria em um arquivo de mapa (KMZ), que abre no Google Earth e no Google Maps. O botão Compartilhar vistoria agora leva o mapa junto no pacote."}, {"icone": "✅", "titulo": "Logos das empresas", "texto": "A lista de fichas mostra a logo de cada empresa. Se a sua empresa estiver sem logo, avise para ela ser incluída."}, {"icone": "💡", "titulo": "Relatório em PDF (em teste)", "texto": "Em Relatórios, o botão Formato do relatório permite escolher PDF em vez de HTML. O visual do PDF ainda está em melhoria; o HTML continua sendo o formato principal."}, {"icone": "✅", "titulo": "Anexar documentos", "texto": "Ao lado de cada botão de foto agora há o botão Anexar documento, para juntar imagem, PDF, planilha e outros arquivos ao item. Imagens saem no relatório como fotos; os outros arquivos aparecem na lista de documentos anexados."}, {"icone": "✅", "titulo": "Assinatura com o dedo", "texto": "Em Assinaturas dá para assinar com o dedo na tela. A assinatura aparece no relatório."}]}, URL_REMOTO='https://raw.githubusercontent.com/pppaula-dot/ficha-campo-android-updates/main/avisos.json', K_VISTO='v30_avisos_visto', K_CACHE='v30_avisos_cache', ultima=0;
  function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null}
  function atual(){var a=BUNDLED,c=null;try{c=JSON.parse(ls(K_CACHE)||'null')}catch(e){}if(c&&c.versao>a.versao&&Array.isArray(c.itens))a=c;return a}
  function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]})}
@@ -1586,6 +1607,64 @@ if(typeof dynReportEvidence==='function'){var _dRE=dynReportEvidence;dynReportEv
     return out;
   }catch(e){return base}
 }}
+})();
+</script>
+<script type="text/x-fc-defer" id="V32_CATALOGO_JS">
+(function(){
+ var BASE='https://raw.githubusercontent.com/pppaula-dot/ficha-campo-android-updates/main/fichas/', K='v32_cat_cache', cat=null, filtro='todas', busca='', ultima=0, emRede=false, falhou=false;
+ function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null}
+ function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]})}
+ function norm(t){try{return String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()}catch(e){return String(t||'').toLowerCase()}}
+ function cache(){try{var c=JSON.parse(ls(K)||'null');if(c&&Array.isArray(c.grupos))return c}catch(e){}return null}
+ function indice(cb){
+  if(emRede)return;emRede=true;falhou=false;
+  var ctl=(typeof AbortController!=='undefined')?new AbortController():null,t=setTimeout(function(){if(ctl)ctl.abort()},10000);
+  fetch(BASE+'indice.json?t='+Date.now(),{cache:'no-store',signal:ctl?ctl.signal:undefined}).then(function(r){clearTimeout(t);if(!r.ok)throw 0;return r.json()}).then(function(j){
+   if(j&&Array.isArray(j.grupos)){cat=j;ls(K,JSON.stringify(j))}else throw 0;emRede=false;if(cb)cb()
+  }).catch(function(){emRede=false;falhou=true;if(cb)cb()})}
+ function hex(buf){var a=new Uint8Array(buf),h='';for(var i=0;i<a.length;i++)h+=('0'+a[i].toString(16)).slice(-2);return h}
+ function conferir(buf,esperado){
+  try{if(!esperado||!window.crypto||!crypto.subtle||!crypto.subtle.digest)return Promise.resolve(true);
+   return crypto.subtle.digest('SHA-256',buf).then(function(d){return hex(d)===String(esperado).toLowerCase()}).catch(function(){return true})}catch(e){return Promise.resolve(true)}}
+ function fechar(){var m=document.getElementById('v32Modal');if(m&&m.parentNode)m.parentNode.removeChild(m)}
+ function importar(gid,f){
+  if(!confirm('Importar a ficha de '+f.empresa+(f.processo?' — '+f.processo:'')+'?'))return;
+  var m=document.getElementById('v32Modal'),msg=m&&m.querySelector('.v32Lista');if(msg)msg.innerHTML='<div class="v32Msg">Baixando a ficha…</div>';
+  var ctl=(typeof AbortController!=='undefined')?new AbortController():null,t=setTimeout(function(){if(ctl)ctl.abort()},20000);
+  fetch(BASE+encodeURIComponent(gid)+'/'+encodeURIComponent(f.arquivo)+'?t='+Date.now(),{cache:'no-store',signal:ctl?ctl.signal:undefined}).then(function(r){clearTimeout(t);if(!r.ok)throw new Error('http '+r.status);return r.arrayBuffer()}).then(function(buf){
+   return conferir(buf,f.sha256).then(function(ok){
+    if(!ok)throw new Error('arquivo diferente do publicado');
+    var txt=new TextDecoder('utf-8').decode(buf);fechar();window.nativeFichaImported(txt)})
+  }).catch(function(){alert('Não foi possível baixar a ficha. Confira a internet e tente de novo.');lista()})}
+ function lista(){
+  var m=document.getElementById('v32Modal');if(!m)return;var box=m.querySelector('.v32Lista'),c=cat||cache(),h='';
+  if(!c){box.innerHTML='<div class="v32Msg">'+(emRede?'Carregando a lista de fichas…':(falhou?'Sem internet. Conecte-se uma vez para carregar a lista de fichas.':'Carregando a lista de fichas…'))+'</div>';return}
+  var q=norm(busca),n=0;
+  c.grupos.forEach(function(g){
+   if(filtro!=='todas'&&filtro!==g.id)return;
+   var it=(g.fichas||[]).filter(function(f){return !q||norm(f.empresa+' '+f.processo+' '+f.detalhe).indexOf(q)>=0});
+   if(!it.length)return;n+=it.length;h+='<div class="v32Grp">'+esc(g.nome)+' ('+it.length+')</div>';
+   it.forEach(function(f){h+='<button type="button" class="v32It" data-g="'+esc(g.id)+'" data-a="'+esc(f.arquivo)+'"><div class="v32Nm">'+esc(f.empresa)+'</div><div class="v32Pr">'+esc(f.processo)+'</div>'+(f.detalhe?'<div class="v32Dt">'+esc(f.detalhe)+'</div>':'')+'</button>'})});
+  if(!n)h='<div class="v32Msg">Nenhuma ficha encontrada.</div>';
+  box.innerHTML=h;
+  Array.prototype.forEach.call(box.querySelectorAll('button.v32It'),function(b){b.addEventListener('click',function(){
+   var gid=b.getAttribute('data-g'),a=b.getAttribute('data-a'),f=null;
+   (c.grupos||[]).forEach(function(g){if(g.id===gid)(g.fichas||[]).forEach(function(x){if(x.arquivo===a)f=x})});if(f)importar(gid,f)})})}
+ function abrir(){
+  fechar();busca='';filtro='todas';var c=cat||cache(),m=document.createElement('div');m.id='v32Modal';
+  var chips='<button type="button" class="v32Chip" data-f="todas">Todas</button>';(c?c.grupos:[{id:'ambiental',nome:'Ambiental'},{id:'mineracao',nome:'Mineração'}]).forEach(function(g){chips+='<button type="button" class="v32Chip" data-f="'+esc(g.id)+'">'+esc(g.nome)+'</button>'});
+  m.innerHTML='<div class="v32Box"><h3>Fichas disponíveis</h3><div class="v32Sub">Toque na ficha para importar.</div><div class="v32Aviso">⚠️ <b>Precisa de internet para baixar.</b> Importe a ficha <b>antes</b> de ir para o campo. Depois de importada, funciona sem internet.</div><input class="v32Busca" type="search" placeholder="Buscar empresa ou processo" autocomplete="off"><div class="v32Chips">'+chips+'</div><div class="v32Lista"></div><button class="v32Fecha" type="button">Fechar</button></div>';
+  m.addEventListener('click',function(e){if(e.target===m||(e.target.classList&&e.target.classList.contains('v32Fecha')))fechar()});
+  document.body.appendChild(m);
+  function chipsOn(){Array.prototype.forEach.call(m.querySelectorAll('.v32Chip'),function(x){x.classList.toggle('on',x.getAttribute('data-f')===filtro)})}
+  Array.prototype.forEach.call(m.querySelectorAll('.v32Chip'),function(x){x.addEventListener('click',function(){filtro=x.getAttribute('data-f');chipsOn();lista()})});
+  var inp=m.querySelector('.v32Busca');inp.value=busca;inp.addEventListener('input',function(){busca=inp.value;lista()});
+  chipsOn();lista();indice(function(){if(document.getElementById('v32Modal'))lista()})}
+ function botao(){try{var t=document.querySelector('.homeEmpty .sectionTools');if(!t||t.querySelector('.v32Cat'))return;var b=document.createElement('button');b.type='button';b.className='btn primary v32Cat';b.textContent='Fichas disponíveis';b.addEventListener('click',abrir);t.insertBefore(b,t.firstChild);var h=t.parentNode;if(h&&!h.querySelector('#v32Nota')){var n=document.createElement('div');n.id='v32Nota';n.textContent='Para baixar fichas é preciso internet: importe antes de ir para o campo.';t.parentNode.insertBefore(n,t.nextSibling)}}catch(e){}}
+ function pre(){if(Date.now()-ultima<600000)return;ultima=Date.now();indice()}
+ if(typeof renderHome==='function'){var antigo=renderHome;renderHome=function(){var r=antigo.apply(this,arguments);botao();pre();return r}}
+ setTimeout(function(){try{botao();pre()}catch(e){}},0);
+ window.v32AbrirFichas=abrir;
 })();
 </script>
 </body>
