@@ -1,0 +1,119 @@
+{
+  "updated_at": "2026-10-23",
+  "purpose": "Logos para teste visual do Ficha Campo; apenas fontes oficiais/localizadas com boa confiança.",
+  "logos": [
+    {
+      "company": "SULCAMAR SUL CAPIXABA DE MÁRMORES LTDA",
+      "file": "sulcamar.png",
+      "url": "https://sulcamar.com.br/wp-content/uploads/2024/10/244458909_596370168068278_2552309736754375435_n-Photoroom2.png",
+      "source": "https://sulcamar.com.br/",
+      "confidence": "alta"
+    },
+    {
+      "company": "GRANEX DO BRASIL LTDA",
+      "file": "granex_do_brasil.png",
+      "url": "https://granexdobrasil.com.br/img/granex-logo-rodape.png",
+      "source": "https://granexdobrasil.com.br/",
+      "confidence": "alta"
+    },
+    {
+      "company": "MINERAÇÃO MARIANELLI LTDA",
+      "file": "mineracao_marianelli.svg",
+      "url": "https://www.mineracaomarianelli.com.br/wp-content/uploads/2021/08/COR_1-1.svg",
+      "source": "https://www.mineracaomarianelli.com.br/",
+      "confidence": "alta"
+    },
+    {
+      "company": "PEMAGRAN MINERAÇÃO S/A",
+      "file": "pemagran.png",
+      "source": "enviada pela usuária em 2026-10-23",
+      "confidence": "alta",
+      "fundo": "escuro"
+    },
+    {
+      "company": "PEMAGRAN MINERAÇÃO S.A.",
+      "file": "pemagran.png",
+      "source": "enviada pela usuária em 2026-10-23",
+      "confidence": "alta",
+      "fundo": "escuro"
+    },
+    {
+      "company": "AROGRAN GRANITOS LTDA",
+      "file": "arogran_granitos.png",
+      "source": "enviada pela usuária em 2026-10-23",
+      "confidence": "alta"
+    },
+    {
+      "company": "AROGRAN GRANITOS LIMITADA",
+      "file": "arogran_granitos.png",
+      "source": "enviada pela usuária em 2026-10-23",
+      "confidence": "alta"
+    },
+    {
+      "company": "SERRA AZUL GRANITOS LIMITADA",
+      "file": "serra_azul_granitos.png",
+      "source": "enviada pela usuária em 2026-10-23",
+      "confidence": "alta"
+    },
+    {
+      "company": "SERRA AZUL GRANITOS LTDA",
+      "file": "serra_azul_granitos.png",
+      "source": "enviada pela usuária em 2026-10-23",
+      "confidence": "alta"
+    },
+    {
+      "company": "MINERAÇÃO SANGALI LIMITADA",
+      "file": "mineracao_sangali.png",
+      "source": "enviada pela usuária em 2026-10-23",
+      "confidence": "alta"
+    },
+    {
+      "company": "MINERAÇÃO SANGALI LTDA",
+      "file": "mineracao_sangali.png",
+      "source": "enviada pela usuária em 2026-10-23",
+      "confidence": "alta"
+    },
+    {
+      "company": "MINERAÇÃO SANGALHA LIMITADA",
+      "file": "mineracao_sangali.png",
+      "source": "enviada pela usuária em 2026-10-23",
+      "confidence": "alta"
+    },
+    {
+      "company": "MINERAÇÃO SANGALHA LTDA",
+      "file": "mineracao_sangali.png",
+      "source": "enviada pela usuária em 2026-10-23",
+      "confidence": "alta"
+    },
+    {
+      "company": "BRITANORTE LIMITADA",
+      "file": "britanorte.png",
+      "source": "enviada pela usuária em 2026-10-23",
+      "confidence": "alta"
+    },
+    {
+      "company": "BRITANORTE LTDA",
+      "file": "britanorte.png",
+      "source": "enviada pela usuária em 2026-10-23",
+      "confidence": "alta"
+    },
+    {
+      "company": "QUARTZBLUE MINERAÇÃO LTDA",
+      "file": "quartzblue_mineracao.png",
+      "source": "enviada pela usuária em 2026-10-23",
+      "confidence": "alta"
+    },
+    {
+      "company": "QUARTZ BLUE MINERAÇÃO LIMITADA",
+      "file": "quartzblue_mineracao.png",
+      "source": "enviada pela usuária em 2026-10-23",
+      "confidence": "alta"
+    },
+    {
+      "company": "QUARTZBLUE MINERAÇÃO LIMITADA",
+      "file": "quartzblue_mineracao.png",
+      "source": "enviada pela usuária em 2026-10-23",
+      "confidence": "alta"
+    }
+  ]
+}
